@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:sec="http://www.w3.org/1999/xhtml">
+<head>
+    <title>Ski Slope List</title>
+</head>
+<body>
+
+<div>
+    <!-- The form below should invoke the method SkiSlopeController.listAll -->
+    <form id="filter-form">
+        <label for="name">Slope Name</label>
+        <input id="name" type="text" name="name" th:value="${name}"/>
+
+        <label for="length">Slope Length (in meters)</label>
+        <input th:value="${length}" id="length" type="number" name="length"/>
+
+        <label for="difficulty">Slope Difficulty</label>
+        <select id="difficulty" name="difficulty">
+            <option value="">All</option>
+            <!-- For each SlopeDifficulty you should have one <option> like below  -->
+            <option th:each="dif : ${difficulties}"
+                    th:value="${dif}"
+                    th:text="${dif}"
+                    th:selected="${difficulty != null && difficulty == dif}">
+            </option>
+        </select>
+
+        <label for="skiResort">Ski Resort</label>
+        <select id="skiResort" name="skiResort">
+            <option value="">All</option>
+            <!-- For each ski resort you should have one <option> like below  -->
+            <option th:each="res : ${skiResorts}"
+                    th:value="${res.getId()}"
+                    th:text="${res.getName()}"
+                    th:selected="${skiResort != null && skiResort == res.getId()}">
+            </option>
+        </select>
+
+        <button id="filter" type="submit">Filter</button>
+    </form>
+
+    <div class="col mb-3" sec:authorize="hasRole('ADMIN')">
+        <div class="row">
+            <div class="col-sm-12 col-md-12">
+                <a href="/ski-slopes/add" class="add-item">
+                    Add new ski slope
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <table>
+        <tr>
+            <th>Slope Name</th>
+            <th>Length</th>
+            <th>Difficulty</th>
+            <th>Ski Resort</th>
+            <th>Open/Closed</th>
+            <th>Actions</th>
+        </tr>
+        <!-- For each ski slope you should have one <tr> like below -->
+        <tr th:each="slope : ${page.getContent()}"  class="item">
+            <td th:text="${slope.getName()}">[slope.name]</td>
+            <td th:text="${slope.getLength()}">[slope.length]</td>
+            <td th:text="${slope.getDifficulty()}">[slope.difficulty]</td>
+            <td th:text="${slope.getSkiResort().getName()}">[slope.skiResort.name]</td>
+            <td th:text="${slope.isClosed()} ? 'CLOSED' : 'OPEN'">[slope.closed] -> OPEN/CLOSED</td>
+            <td>
+                <!-- SkiSlopeController.edit -->
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <a th:href="@{'/ski-slopes/edit/{id}' (id=${slope.getId()})}" class="edit-item">Edit</a>
+                </th:block>
+
+                <!-- SkiSlopeController.delete -->
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <form th:action="@{'/ski-slopes/delete/{id}' (id=${slope.getId()})}"
+                          th:method="POST">
+                        <button type="submit" class="delete-item">Delete</button>
+                    </form>
+                </th:block>
+
+                <!-- SkiSlopeController.close -->
+                <form th:action="@{'/ski-slopes/close/{id}' (id=${slope.getId()})}"
+                      th:method="POST"
+                      sec:authorize="hasRole('ADMIN')">
+                    <button type="submit" class="close-item">Close</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+    <div class="pagination">
+
+        <a th:if="${page.hasPrevious()}"
+           th:href="@{/ski-slopes(
+           page=${page.number - 1},
+           size=${size},
+           name=${name},
+           length=${length},
+           difficulty=${difficulty},
+           skiResort=${skiResort}
+       )}">
+            Previous
+        </a>
+
+        <span th:each="i : ${#numbers.sequence(0, page.totalPages - 1)}">
+        <a th:text="${i + 1}"
+           th:href="@{/ski-slopes(
+               page=${i},
+               size=${size},
+               name=${name},
+               length=${length},
+               difficulty=${difficulty},
+               skiResort=${skiResort}
+           )}"
+           th:classappend="${i == page.number} ? 'active'">
+        </a>
+    </span>
+
+        <a th:if="${page.hasNext()}"
+           th:href="@{/ski-slopes(
+           page=${page.number + 1},
+           size=${size},
+           name=${name},
+           length=${length},
+           difficulty=${difficulty},
+           skiResort=${skiResort}
+       )}">
+            Next
+        </a>
+
+    </div>
+
+</div>
+<div>
+    <ul id="nav">
+        <li><a href="/">Home</a></li>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/logout">Logout</a></li>
+    </ul>
+</div>
+</body>
+</html>
